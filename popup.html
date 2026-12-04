@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Post-Quantum Check</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body data-status="idle">
+    <p id="banner" class="banner" hidden></p>
+    <header>
+      <div class="mark" id="mark" aria-hidden="true">
+        <svg class="check" viewBox="0 0 24 24">
+          <path d="M5 12.5 9.2 17 19 7"></path>
+        </svg>
+      </div>
+      <div class="heading">
+        <h1 id="headline">Post-Quantum Check</h1>
+        <p id="host" hidden></p>
+      </div>
+    </header>
+    <main>
+      <section id="group-block" hidden>
+        <p id="kicker" class="kicker">Key exchange group</p>
+        <p id="group" class="group"></p>
+        <p id="detail" class="detail"></p>
+      </section>
+      <p id="summary"></p>
+      <p id="warning" class="warning" hidden></p>
+      <div class="actions">
+        <button id="recheck" type="button">Check this page</button>
+        <label class="auto">
+          <input id="auto" type="checkbox" />
+          <span>Automatic</span>
+        </label>
+      </div>
+      <dl id="facts" hidden></dl>
+      <p id="signature" class="note" hidden></p>
+      <p id="scope" class="note" hidden></p>
+      <p id="checked" class="checked"></p>
+      <p id="fine" class="fine"></p>
+    </main>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
