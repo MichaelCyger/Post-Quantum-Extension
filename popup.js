@@ -14,9 +14,22 @@ const recheck = document.querySelector("#recheck");
 const auto = document.querySelector("#auto");
 const fine = document.querySelector("#fine");
 const banner = document.querySelector("#banner");
+const help = document.querySelector("#help");
+const helpPanel = document.querySelector("#pqc-help");
 
 let tabId = null;
 let prefs = { autoCheck: true, debugCanceled: false };
+let helpHideTimer = 0;
+
+help.addEventListener("mouseenter", showHelp);
+help.addEventListener("focus", showHelp);
+help.addEventListener("mouseleave", scheduleHideHelp);
+help.addEventListener("blur", scheduleHideHelp);
+helpPanel.addEventListener("mouseenter", showHelp);
+helpPanel.addEventListener("mouseleave", scheduleHideHelp);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") hideHelp();
+});
 
 init().catch((error) => {
   render(errorState("", error?.message || "The checker failed to open."));
@@ -90,9 +103,27 @@ function applyPrefs(next) {
   banner.textContent = blocked
     ? "Automatic checks are off because the debugging notice was closed. Turn Automatic back on to resume."
     : "";
-  fine.textContent = prefs.autoCheck === false
-    ? "Automatic checks are off. Use the button to read this page."
-    : "Each site is checked once per browser session. Chrome shows a short debugging notice while it reads the connection.";
+  const automatic = prefs.autoCheck !== false;
+  fine.hidden = false;
+  fine.textContent = automatic
+    ? "Each site is checked once per browser session. Chrome shows a short debugging notice while it reads the connection."
+    : "Automatic checks are off. Use the button to read this page.";
+}
+
+function showHelp() {
+  window.clearTimeout(helpHideTimer);
+  helpPanel.hidden = false;
+  help.setAttribute("aria-expanded", "true");
+}
+
+function scheduleHideHelp() {
+  window.clearTimeout(helpHideTimer);
+  helpHideTimer = window.setTimeout(hideHelp, 150);
+}
+
+function hideHelp() {
+  helpPanel.hidden = true;
+  help.setAttribute("aria-expanded", "false");
 }
 
 function render(state) {

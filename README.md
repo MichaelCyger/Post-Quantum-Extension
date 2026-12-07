@@ -14,7 +14,19 @@ Open a site, and the toolbar icon reports the connection your browser just made.
 
 *[notify.domains](https://notify.domains). The session keys are PQC. The SSL certificate on the same visit is still classical, which the popup marks "Not PQC yet." The badge is green.*
 
-That is the hop from this browser to the host in the address bar. On a site that sits behind a CDN, that host is the CDN edge. The popup does not see the CDN-to-origin connection, SSH, or a private network.
+The **?** to the right of the heading explains why the popup stops at those two lines:
+
+![Hover the question mark and the note covers the cards](images/help.png)
+
+*Hover the question mark. The note sits above the cards.*
+
+Those two are the whole list for the connection in the tab. A website is PQC, in the sense browsers and CDNs use in 2026, when the session keys were agreed with a post-quantum algorithm. The SSL certificate is the other half, and it is still classical almost everywhere.
+
+The cipher, such as AES-128-GCM, does not change the verdict. It encrypts the data after the keys exist. A quantum computer would have to recover that key first, which is what the session-key line is about.
+
+Anything else people put on a server checklist is a different connection, and this popup cannot see it. That includes the CDN's hop to the origin, SSH, outbound calls, a private network, and DNS. The group name, protocol, and issuer stay under Technical details because they are the evidence for those two lines, not extra tests.
+
+With Automatic on, each site is checked once per browser session. Chrome shows a short debugging notice while it reads the connection. Turn Automatic off and the extension waits for **Check again**.
 
 ## Why
 

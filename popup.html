@@ -16,8 +16,22 @@
       </div>
       <div class="heading">
         <p class="eyebrow">Post-quantum cryptography</p>
-        <h1 id="headline">Post-Quantum Check</h1>
+        <div class="title-line">
+          <h1 id="headline">Post-Quantum Check</h1>
+          <button id="help" class="help" type="button" aria-label="What counts as PQC" aria-expanded="false" aria-controls="pqc-help">
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+              <circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+              <path d="M7.7 7.8a2.35 2.35 0 1 1 3.15 2.2c-.7.35-1.15.85-1.15 1.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+              <circle cx="9.7" cy="14.15" r="0.85" fill="currentColor"></circle>
+            </svg>
+          </button>
+        </div>
         <p id="host" hidden></p>
+      </div>
+      <div id="pqc-help" class="help-panel" role="note" hidden>
+        <p>Those two are the whole list for the connection in the tab. A website is PQC, in the sense browsers and CDNs use in 2026, when the session keys were agreed with a post-quantum algorithm. The SSL certificate is the other half, and it is still classical almost everywhere.</p>
+        <p>The cipher, such as AES-128-GCM, does not change the verdict. It encrypts the data after the keys exist. A quantum computer would have to recover that key first, which is what the session-key line is about.</p>
+        <p>Anything else people put on a server checklist is a different connection, and this popup cannot see it. That includes the CDN's hop to the origin, SSH, outbound calls, a private network, and DNS. The group name, protocol, and issuer stay under Technical details because they are the evidence for those two lines, not extra tests.</p>
       </div>
     </header>
     <main>
