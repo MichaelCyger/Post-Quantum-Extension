@@ -6,19 +6,15 @@ A browser extension that tells you whether the page you are looking at negotiate
 
 Open a site, and the toolbar icon reports the connection your browser just made. A green circle with a check, and a green **PQ** badge, means the session keys used post-quantum cryptography (PQC). A red ring, and a red **NO** badge, means they did not. Click the icon (or press `Alt+Shift+Q`) and the popup says whether those keys are PQC, and whether the SSL certificate is. The group name, protocol, cipher, and issuer sit under Technical details.
 
-![github.com negotiated classical X25519](images/github.png)
+<p align="center">
+<a href="https://github.com"><img src="images/github.png" width="380" align="top" alt="github.com. The session keys are not PQC, and the badge is red."></a>&nbsp;&nbsp;<a href="https://notify.domains"><img src="images/notify-domains.png" width="380" align="top" alt="notify.domains. The session keys are PQC. The SSL certificate is not PQC yet, and the badge is green."></a>
+</p>
 
-*[github.com](https://github.com). The session keys are not PQC. The SSL certificate is a separate line, and it is not PQC yet either. The badge is red.*
+*[github.com](https://github.com) negotiated classical session keys, so the badge is red. [notify.domains](https://notify.domains) negotiated post-quantum session keys, so the badge is green. On both visits the SSL certificate is still not PQC.*
 
-![notify.domains negotiated X25519MLKEM768](images/notify-domains.png)
+<img src="images/help.png" width="380" align="left" hspace="24" alt="The question mark opens a note that sits above the cards.">
 
-*[notify.domains](https://notify.domains). The session keys are PQC. The SSL certificate on the same visit is still classical, which the popup marks "Not PQC yet." The badge is green.*
-
-The **?** to the right of the heading explains why the popup stops at those two lines:
-
-![Hover the question mark and the note covers the cards](images/help.png)
-
-*Hover the question mark. The note sits above the cards.*
+The **?** to the right of the heading explains why the popup stops at those two lines.
 
 Those two are the whole list for the connection in the tab. A website is PQC, in the sense browsers and CDNs use in 2026, when the session keys were agreed with a post-quantum algorithm. The SSL certificate is the other half, and it is still classical almost everywhere.
 
@@ -27,6 +23,8 @@ The cipher, such as AES-128-GCM, does not change the verdict. It encrypts the da
 Anything else people put on a server checklist is a different connection, and this popup cannot see it. That includes the CDN's hop to the origin, SSH, outbound calls, a private network, and DNS. The group name, protocol, and issuer stay under Technical details because they are the evidence for those two lines, not extra tests.
 
 With Automatic on, each site is checked once per browser session. Chrome shows a short debugging notice while it reads the connection. Turn Automatic off and the extension waits for **Check again**.
+
+<br clear="left">
 
 ## Why
 
