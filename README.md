@@ -73,7 +73,7 @@ Each site is checked once per browser session. Moving from one page to another o
 
 ## Install it
 
-This is not in the Chrome Web Store. You load the folder yourself. The folder you select is the one that contains `manifest.json`.
+Submitted to the Chrome Web Store as Post-Quantum Check, offered by StyleKit.io. It is pending review (item `dkefcejbeglookigajciamdamfmkldde`), so the listing is not public yet. Until it is published, load the folder yourself. The folder you select is the one that contains `manifest.json`.
 
 In Google Chrome:
 
