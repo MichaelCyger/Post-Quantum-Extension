@@ -4,15 +4,15 @@ A browser extension that tells you whether the page you are looking at negotiate
 
 ## Bottom line
 
-Open a site, and the toolbar icon reports the connection your browser just made. A green circle with a check, and a green **PQ** badge, means the key exchange was post-quantum. A red ring, and a red **NO** badge, means it was not. Click the icon (or press `Alt+Shift+Q`) and the popup shows the group, the protocol, the cipher, and the certificate.
+Open a site, and the toolbar icon reports the connection your browser just made. A green circle with a check, and a green **PQ** badge, means the session keys used post-quantum cryptography (PQC). A red ring, and a red **NO** badge, means they did not. Click the icon (or press `Alt+Shift+Q`) and the popup says whether those keys are PQC, and whether the SSL certificate is. The group name, protocol, cipher, and issuer sit under Technical details.
 
 ![github.com negotiated classical X25519](images/github.png)
 
-*[github.com](https://github.com) on TLS 1.3. The key exchange is plain X25519, so the badge is red. The cipher can still be AES-128-GCM. That part is not what the badge is scoring.*
+*[github.com](https://github.com). The session keys are not PQC. The SSL certificate is a separate line, and it is not PQC yet either. The badge is red.*
 
 ![notify.domains negotiated X25519MLKEM768](images/notify-domains.png)
 
-*[notify.domains](https://notify.domains) on QUIC. The key exchange is X25519MLKEM768, the hybrid of classical X25519 and ML-KEM-768, so the badge is green.*
+*[notify.domains](https://notify.domains). The session keys are PQC. The SSL certificate on the same visit is still classical, which the popup marks "Not PQC yet." The badge is green.*
 
 That is the hop from this browser to the host in the address bar. On a site that sits behind a CDN, that host is the CDN edge. The popup does not see the CDN-to-origin connection, SSH, or a private network.
 
@@ -28,18 +28,18 @@ Customers are on the first line of that list. Signing in does not open a direct 
 
 ## What a green result means
 
-On [notify.domains](https://notify.domains) the popup says the key exchange group is `X25519MLKEM768`, "Hybrid ML-KEM-768 and X25519." The session keys were established with both algorithms. A recording of that traffic stays confidential if the post-quantum half holds, even when a quantum computer can break the elliptic curve. The protocol in that screenshot is QUIC, and the bulk cipher is AES-128-GCM. By the definition browsers and CDNs are using in 2026, that connection is post-quantum safe for key exchange.
+On [notify.domains](https://notify.domains) the popup marks the session keys PQC. Open Technical details and the group is `X25519MLKEM768`, "Hybrid ML-KEM-768 and X25519." The keys were established with both algorithms. A recording of that traffic stays confidential if the post-quantum half holds, even when a quantum computer can break the elliptic curve. On that visit the protocol is QUIC and the cipher is AES-128-GCM. By the definition browsers and CDNs are using in 2026, that connection is post-quantum safe for key exchange.
 
 The certificate line is a different question.
 
-The signature in the popup is the digital signature on the TLS certificate the server presented during the handshake. That certificate is what proves the server controls the domain. It is the same certificate a public certificate authority issues. Let's Encrypt, Sectigo, Google Trust Services, and the rest of the public WebPKI sign almost every certificate today with a classical algorithm, ECDSA or RSA. In the notify.domains screenshot the issuer is WE1, a Cloudflare certificate authority, and the signature is ECDSA with SHA-256. In the GitHub screenshot the issuer is Sectigo and the signature is the same classical algorithm. Post-quantum signatures, such as ML-DSA, are not yet what browsers trust for ordinary websites.
+The SSL line is the signature on the TLS certificate the server presented during the handshake. That certificate is what proves the server controls the domain. It is the same certificate a public certificate authority issues. Let's Encrypt, Sectigo, Google Trust Services, and the rest of the public WebPKI sign almost every certificate today with a classical algorithm, ECDSA or RSA. For notify.domains the signature is ECDSA with SHA-256 and the issuer, under Technical details, is WE1, a Cloudflare certificate authority. GitHub's certificate is the same kind of signature, issued by Sectigo. Post-quantum signatures, such as ML-DSA, are not yet what browsers trust for ordinary websites.
 
 So the certificate can be classical while the key exchange is post-quantum. They do different jobs:
 
 - The key exchange protects the session against a recording that someone tries to decrypt later.
 - The certificate signature authenticates the server's identity. That part is still classical for now.
 
-The popup says this on purpose: "The certificate signature is not post-quantum. That is separate from the key exchange."
+The popup says this on purpose. The SSL certificate pill reads "Not PQC yet," and the text underneath says the classical signature is separate from the session keys.
 
 ## What a red result means
 

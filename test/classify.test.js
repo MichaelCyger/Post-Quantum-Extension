@@ -22,7 +22,7 @@ test("hybrid ML-KEM group is post-quantum", () => {
   });
 
   assert.equal(state.status, "pq");
-  assert.equal(state.headline, "Post-quantum key exchange");
+  assert.equal(state.headline, "Session keys are PQC");
   assert.equal(state.group, "X25519MLKEM768");
   assert.equal(state.groupLabel, "Key exchange group");
   assert.equal(state.groupDetail, "Hybrid ML-KEM-768 and X25519.");
@@ -30,8 +30,15 @@ test("hybrid ML-KEM group is post-quantum", () => {
   assert.equal(state.cipher, "AES-128-GCM");
   assert.equal(state.hostname, "www.cloudflare.com");
   assert.equal(state.validFrom, 1794848767000);
-  assert.match(state.summary, /post-quantum hybrid/);
-  assert.match(state.signatureNote, /not post-quantum/);
+  assert.equal(state.summary, "");
+  assert.equal(state.cards[0].verdict, "PQC");
+  assert.match(state.cards[0].detail, /ML.KEM/);
+  assert.equal(state.cards[1].label, "SSL certificate");
+  assert.equal(state.cards[1].verdict, "Not PQC yet");
+  assert.equal(state.cards[1].tone, "wait");
+  assert.match(state.cards[1].detail, /ECDSA with SHA-256/);
+  assert.match(state.cards[1].detail, /www\.cloudflare\.com/);
+  assert.match(state.signatureNote, /not PQC yet/);
   assert.equal(state.warnings.length, 0);
   assert.ok(state.scopeNote);
 });
@@ -47,9 +54,12 @@ test("plain X25519 is classical", () => {
     now: NOW,
   });
   assert.equal(state.status, "classical");
-  assert.equal(state.headline, "Not post-quantum");
+  assert.equal(state.headline, "Session keys are not PQC");
   assert.equal(state.groupDetail, "Classical elliptic curve.");
-  assert.match(state.summary, /X25519 is a classical key agreement/);
+  assert.equal(state.cards[0].verdict, "Not PQC");
+  assert.match(state.cards[0].detail, /X25519 is a classical agreement/);
+  assert.match(state.cards[0].detail, /AES-128-GCM stays safe/);
+  assert.equal(state.cards[1].verdict, "Not shown");
 });
 
 test("recognizes the other standard hybrid groups and the Kyber draft", () => {
@@ -57,7 +67,7 @@ test("recognizes the other standard hybrid groups and the Kyber draft", () => {
   assert.equal(classify({ url: "https://a.example/", keyExchangeGroup: "SecP384r1MLKEM1024" }).status, "pq");
   const draft = classify({ url: "https://a.example/", keyExchangeGroup: "X25519Kyber768Draft00" });
   assert.equal(draft.status, "pq");
-  assert.match(draft.summary, /older Kyber draft/);
+  assert.match(draft.cards[0].detail, /older Kyber draft/);
   assert.equal(
     classify({ url: "https://a.example/", keyExchangeGroup: "x25519mlkem768" }).status,
     "pq",
@@ -124,7 +134,9 @@ test("ML-DSA certificate signatures are called out as post-quantum", () => {
     now: NOW,
   });
   assert.equal(state.signatureName, "ML-DSA-65");
-  assert.match(state.signatureNote, /post-quantum too/);
+  assert.equal(state.cards[1].verdict, "PQC");
+  assert.match(state.cards[1].detail, /ML-DSA-65/);
+  assert.match(state.signatureNote, /post-quantum signature/);
 });
 
 test("debugger errors become specific next steps", () => {

@@ -433,14 +433,14 @@ function viewFor(state) {
       return {
         badge: "PQ",
         color: "#0B7A43",
-        title: state.group ? `Post-quantum key exchange: ${state.group}` : "Post-quantum key exchange",
+        title: state.group ? `PQC session keys: ${state.group}` : "PQC session keys",
         icon: "pq",
       };
     case "classical":
       return {
         badge: "NO",
         color: "#C5221F",
-        title: state.group ? `Not post-quantum: ${state.group}` : "Not post-quantum",
+        title: state.group ? `Not PQC: ${state.group}` : "Not PQC",
         icon: "no",
       };
     case "insecure":

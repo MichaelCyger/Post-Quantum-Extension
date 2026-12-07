@@ -3,14 +3,11 @@ import { errorState, idleState, tabStorageKey } from "./lib/classify.js";
 const headline = document.querySelector("#headline");
 const host = document.querySelector("#host");
 const mark = document.querySelector("#mark");
-const groupBlock = document.querySelector("#group-block");
-const kicker = document.querySelector("#kicker");
-const group = document.querySelector("#group");
-const detail = document.querySelector("#detail");
 const summary = document.querySelector("#summary");
+const verdicts = document.querySelector("#verdicts");
 const warning = document.querySelector("#warning");
-const facts = document.querySelector("#facts");
-const signature = document.querySelector("#signature");
+const tech = document.querySelector("#tech");
+const techBody = document.querySelector("#tech-body");
 const scope = document.querySelector("#scope");
 const checked = document.querySelector("#checked");
 const recheck = document.querySelector("#recheck");
@@ -91,35 +88,30 @@ function applyPrefs(next) {
   const blocked = prefs.debugCanceled && prefs.autoCheck === false;
   banner.hidden = !blocked;
   banner.textContent = blocked
-    ? "Automatic checks are off because the debugging notice was closed."
+    ? "Automatic checks are off because the debugging notice was closed. Turn Automatic back on to resume."
     : "";
   fine.textContent = prefs.autoCheck === false
     ? "Automatic checks are off. Use the button to read this page."
-    : "Each site is checked once per browser session. Chrome shows a short debugging notice while it reads the handshake.";
+    : "Each site is checked once per browser session. Chrome shows a short debugging notice while it reads the connection.";
 }
 
 function render(state) {
   const status = state?.status || "idle";
+  const techOpen = tech.open;
   document.body.dataset.status = status;
   mark.dataset.kind = markKind(status);
   headline.textContent = state?.headline || "Post-Quantum Check";
   host.textContent = state?.hostname || "";
   host.hidden = !state?.hostname;
-  summary.textContent = state?.summary || "";
+  setText(summary, state?.summary);
 
-  const hasGroup = Boolean(state?.group);
-  groupBlock.hidden = !hasGroup;
-  kicker.textContent = state?.groupLabel || "Key exchange group";
-  group.textContent = state?.group || "";
-  detail.textContent = state?.groupDetail || "";
-  detail.hidden = !state?.groupDetail;
-
+  fillVerdicts(state?.cards);
   const warnings = state?.warnings || [];
   warning.hidden = warnings.length === 0;
   warning.textContent = warnings.join(" ");
 
-  fillFacts(state);
-  setText(signature, state?.signatureNote);
+  fillTechnical(state);
+  tech.open = techOpen;
   setText(scope, state?.scopeNote);
   checked.textContent = state?.checkedAt ? `Checked ${formatTime(state.checkedAt)}` : "";
 
@@ -128,8 +120,33 @@ function render(state) {
   recheck.textContent = busy ? "Checking…" : state?.checkedAt ? "Check again" : "Check this page";
 }
 
-function fillFacts(state) {
-  facts.replaceChildren();
+function fillVerdicts(cards) {
+  verdicts.replaceChildren();
+  const list = Array.isArray(cards) ? cards.filter((card) => card?.label && card?.verdict) : [];
+  verdicts.hidden = list.length === 0;
+  for (const card of list) {
+    const article = document.createElement("article");
+    article.className = "verdict";
+    article.dataset.tone = card.tone || "wait";
+    const top = document.createElement("div");
+    top.className = "verdict-top";
+    const title = document.createElement("h2");
+    title.textContent = card.label;
+    const pill = document.createElement("p");
+    pill.className = "pill";
+    pill.textContent = card.verdict;
+    top.append(title, pill);
+    const detail = document.createElement("p");
+    detail.className = "detail";
+    detail.textContent = card.detail || "";
+    article.append(top);
+    if (card.detail) article.append(detail);
+    verdicts.append(article);
+  }
+}
+
+function fillTechnical(state) {
+  techBody.replaceChildren();
   const rows = [
     ["Protocol", state?.protocol],
     ["Cipher", state?.cipher],
@@ -137,18 +154,47 @@ function fillFacts(state) {
     ["Issuer", state?.issuer],
     ["Signature", state?.signatureName],
     ["Valid", formatRange(state?.validFrom, state?.validTo)],
-  ];
-  let visible = 0;
+  ].filter(([, value]) => value);
+
+  if (!state?.group && rows.length === 0) {
+    tech.hidden = true;
+    return;
+  }
+  tech.hidden = false;
+
+  if (state?.group) {
+    const kicker = document.createElement("p");
+    kicker.className = "kicker";
+    kicker.textContent = state.groupLabel || "Key exchange";
+    const group = document.createElement("p");
+    group.className = "group";
+    group.textContent = state.group;
+    techBody.append(kicker, group);
+    if (state.groupDetail) {
+      const detail = document.createElement("p");
+      detail.className = "tech-note";
+      detail.textContent = state.groupDetail;
+      techBody.append(detail);
+    }
+  }
+
+  if (state?.cipher) {
+    const note = document.createElement("p");
+    note.className = "tech-note";
+    note.textContent = "A quantum computer does not break the cipher. It would have to recover the session key first.";
+    techBody.append(note);
+  }
+
+  if (rows.length === 0) return;
+  const list = document.createElement("dl");
   for (const [label, value] of rows) {
-    if (!value) continue;
-    visible += 1;
     const term = document.createElement("dt");
     term.textContent = label;
     const description = document.createElement("dd");
     description.textContent = value;
-    facts.append(term, description);
+    list.append(term, description);
   }
-  facts.hidden = visible === 0;
+  techBody.append(list);
 }
 
 function setText(node, value) {

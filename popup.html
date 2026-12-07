@@ -15,17 +15,14 @@
         </svg>
       </div>
       <div class="heading">
+        <p class="eyebrow">Post-quantum cryptography</p>
         <h1 id="headline">Post-Quantum Check</h1>
         <p id="host" hidden></p>
       </div>
     </header>
     <main>
-      <section id="group-block" hidden>
-        <p id="kicker" class="kicker">Key exchange group</p>
-        <p id="group" class="group"></p>
-        <p id="detail" class="detail"></p>
-      </section>
-      <p id="summary"></p>
+      <p id="summary" hidden></p>
+      <div id="verdicts" hidden></div>
       <p id="warning" class="warning" hidden></p>
       <div class="actions">
         <button id="recheck" type="button">Check this page</button>
@@ -34,8 +31,10 @@
           <span>Automatic</span>
         </label>
       </div>
-      <dl id="facts" hidden></dl>
-      <p id="signature" class="note" hidden></p>
+      <details id="tech">
+        <summary>Technical details</summary>
+        <div id="tech-body"></div>
+      </details>
       <p id="scope" class="note" hidden></p>
       <p id="checked" class="checked"></p>
       <p id="fine" class="fine"></p>
