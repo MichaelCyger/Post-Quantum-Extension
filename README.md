@@ -7,7 +7,7 @@ A browser extension that tells you whether the page you are looking at negotiate
 Open a site, and the toolbar icon reports the connection your browser just made. A green circle with a check, and a green **PQ** badge, means the session keys used post-quantum cryptography (PQC). A red ring, and a red **NO** badge, means they did not. Click the icon (or press `Alt+Shift+Q`) and the popup says whether those keys are PQC, and whether the SSL certificate is. The group name, protocol, cipher, and issuer sit under Technical details.
 
 <p align="center">
-<a href="https://github.com"><img src="images/github.png" width="380" align="top" alt="github.com. The session keys are not PQC, and the badge is red."></a>&nbsp;&nbsp;<a href="https://notify.domains"><img src="images/notify-domains.png" width="380" align="top" alt="notify.domains. The session keys are PQC. The SSL certificate is not PQC yet, and the badge is green."></a>
+<a href="https://github.com"><img src="images/github.png" width="380" align="top" alt="github.com. The session keys are not PQC, and the badge is red."></a>&emsp;<a href="https://notify.domains"><img src="images/notify-domains.png" width="380" align="top" alt="notify.domains. The session keys are PQC. The SSL certificate is not PQC yet, and the badge is green."></a>
 </p>
 
 *[github.com](https://github.com) negotiated classical session keys, so the badge is red. [notify.domains](https://notify.domains) negotiated post-quantum session keys, so the badge is green. On both visits the SSL certificate is still not PQC.*
@@ -22,9 +22,9 @@ The cipher, such as AES-128-GCM, does not change the verdict. It encrypts the da
 
 Anything else people put on a server checklist is a different connection, and this popup cannot see it. That includes the CDN's hop to the origin, SSH, outbound calls, a private network, and DNS. The group name, protocol, and issuer stay under Technical details because they are the evidence for those two lines, not extra tests.
 
-With Automatic on, each site is checked once per browser session. Chrome shows a short debugging notice while it reads the connection. Turn Automatic off and the extension waits for **Check again**.
-
 <br clear="left">
+
+With Automatic on, each site is checked once per browser session. Chrome shows a short debugging notice while it reads the connection. Turn Automatic off and the extension waits for **Check again**.
 
 ## Why
 
